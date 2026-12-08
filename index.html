@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title id="pageTitle">The Royal Stitch - Online Shopping</title>
+  <style>
+    :root {
+      --primary: #111827;
+      --accent: #2563eb;
+      --bg: #f9fafb;
+      --card-bg: #ffffff;
+      --text: #1f2937;
+      --border: #e5e7eb;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+    body { background-color: var(--bg); color: var(--text); padding-bottom: 60px; }
+
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--card-bg); border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+    .nav-container {
+      max-width: 1200px; margin: 0 auto; display: flex;
+      align-items: center; justify-content: space-between;
+      padding: 0.8rem 1rem; gap: 1rem;
+    }
+    .brand-box { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .brand-logo { max-height: 40px; border-radius: 6px; display: none; object-fit: contain; }
+    .logo-text { font-size: 1.4rem; font-weight: 800; color: var(--primary); }
+    
+    .search-box { flex: 1; max-width: 400px; position: relative; }
+    .search-box input {
+      width: 100%; padding: 0.6rem 1rem; border-radius: 20px;
+      border: 1px solid var(--border); outline: none; background: #f3f4f6;
+    }
+
+    .cart-icon-btn { position: relative; background: none; border: none; cursor: pointer; font-size: 1.5rem; }
+    .cart-badge {
+      position: absolute; top: -5px; right: -8px; background: #ef4444; color: white;
+      font-size: 0.75rem; font-weight: bold; padding: 2px 6px; border-radius: 50%;
+    }
+
+    .banner-container { max-width: 1200px; margin: 1rem auto 0 auto; padding: 0 1rem; display: none; }
+    .banner-img { width: 100%; max-height: 250px; object-fit: cover; border-radius: 12px; }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 1.5rem 1rem; }
+
+    .filter-tabs { display: flex; gap: 0.5rem; overflow-x: auto; padding-bottom: 1rem; margin-bottom: 1.5rem; }
+    .filter-btn {
+      padding: 0.5rem 1.2rem; border: 1px solid var(--border); background: var(--card-bg);
+      border-radius: 20px; cursor: pointer; font-weight: 600; white-space: nowrap;
+    }
+    .filter-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+    .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1.5rem; }
+    .product-card {
+      background: var(--card-bg); border-radius: 12px; border: 1px solid var(--border);
+      overflow: hidden; transition: transform 0.2s; cursor: pointer;
+    }
+    .product-card:hover { transform: translateY(-4px); }
+    .product-img { width: 100%; height: 240px; object-fit: cover; background: #e5e7eb; }
+    .product-info { padding: 1rem; }
+    .product-title { font-size: 1rem; font-weight: 600; margin-bottom: 0.4rem; text-transform: capitalize; }
+    .product-price { font-size: 1.1rem; font-weight: 700; color: var(--primary); margin-bottom: 0.8rem; }
+    .add-btn {
+      width: 100%; padding: 0.6rem; background: var(--primary); color: white;
+      border: none; border-radius: 6px; font-weight: 600; cursor: pointer;
+    }
+
+    .modal-overlay {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.6); display: none; justify-content: center; align-items: center; z-index: 2000; padding: 1rem;
+    }
+    .modal-content {
+      background: #fff; width: 100%; max-width: 500px; max-height: 90vh; overflow-y: auto;
+      border-radius: 12px; padding: 1.2rem; position: relative;
+    }
+    .close-modal { position: absolute; right: 15px; top: 15px; background: none; border: none; font-size: 1.5rem; cursor: pointer; }
+    .gallery-main { width: 100%; height: 280px; object-fit: cover; border-radius: 8px; margin-bottom: 0.5rem; background: #e5e7eb; }
+    .gallery-thumbs { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 1rem; }
+    .gallery-thumbs img { width: 60px; height: 60px; border-radius: 6px; object-fit: cover; cursor: pointer; border: 2px solid transparent; background: #e5e7eb; }
+    .gallery-thumbs img.active { border-color: var(--accent); }
+
+    .option-group { margin-bottom: 1rem; }
+    .option-group label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 0.4rem; }
+    .option-badges { display: flex; gap: 8px; flex-wrap: wrap; }
+    .badge-btn { padding: 6px 12px; border: 1px solid var(--border); border-radius: 6px; background: #fff; cursor: pointer; font-size: 0.85rem; }
+    .badge-btn.selected { background: var(--accent); color: white; border-color: var(--accent); }
+
+    .cart-drawer {
+      position: fixed; top: 0; right: -100%; width: 100%; max-width: 400px; height: 100%;
+      background: white; box-shadow: -5px 0 15px rgba(0,0,0,0.1); z-index: 1000;
+      transition: 0.3s ease; display: flex; flex-direction: column;
+    }
+    .cart-drawer.open { right: 0; }
+    .cart-header { padding: 1rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .cart-body { flex: 1; overflow-y: auto; padding: 1rem; }
+    .cart-item { display: flex; gap: 0.8rem; margin-bottom: 1rem; align-items: center; justify-content: space-between; border-bottom: 1px solid #f3f4f6; padding-bottom: 10px; }
+    .cart-item-info { display: flex; gap: 0.8rem; align-items: center; }
+    .cart-item img { width: 50px; height: 50px; border-radius: 6px; object-fit: cover; }
+    
+    .address-section {
+      background: #f9fafb; border: 1px solid var(--border); border-radius: 8px;
+      padding: 0.8rem; margin-top: 1rem; display: flex; flex-direction: column; gap: 0.6rem;
+    }
+    .address-section h4 { font-size: 0.95rem; color: var(--primary); }
+    .address-section input, .address-section textarea {
+      width: 100%; padding: 8px; font-size: 0.85rem; border: 1px solid var(--border);
+      border-radius: 6px; outline: none; background: #fff;
+    }
+
+    .cart-footer { padding: 1rem; border-top: 1px solid var(--border); background: #f9fafb; }
+    .checkout-btn {
+      width: 100%; padding: 0.8rem; background: #25D366; color: white; border: none;
+      border-radius: 8px; font-size: 1rem; font-weight: bold; cursor: pointer;
+    }
+
+    .admin-tab-btn { padding: 8px 12px; border: none; background: #e5e7eb; cursor: pointer; border-radius: 6px; font-weight: 600; font-size: 0.85rem; }
+    .admin-tab-btn.active { background: #2563eb; color: white; }
+    .admin-prod-item { display: flex; justify-content: space-between; align-items: center; padding: 10px; border: 1px solid var(--border); border-radius: 6px; margin-bottom: 8px; background: #f9fafb; }
+    .image-preview-container { display: flex; gap: 8px; overflow-x: auto; margin-top: 5px; }
+    .image-preview-container img { width: 50px; height: 50px; object-fit: cover; border-radius: 4px; border: 1px solid #ccc; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="nav-container">
+      <a href="#" class="brand-box">
+        <img id="storeLogoImg" class="brand-logo" src="" alt="Logo">
+        <div class="logo-text" id="storeNameEl">The Royal Stitch</div>
+      </a>
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Search products..." onkeyup="renderProducts()">
+      </div>
+      <button class="cart-icon-btn" onclick="toggleCart()">
+        🛒 <span class="cart-badge" id="cartCount">0</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="banner-container" id="bannerContainer">
+    <img id="storeBannerImg" class="banner-img" src="" alt="Store Banner">
+  </div>
+
+  <div class="container" id="shop">
+    <div class="filter-tabs" id="filterTabs">
+      <button class="filter-btn active" onclick="setCategory('all', this)">All Items</button>
+      <button class="filter-btn" onclick="setCategory('men', this)">Men</button>
+      <button class="filter-btn" onclick="setCategory('women', this)">Women</button>
+      <button class="filter-btn" onclick="setCategory('kids', this)">Kids</button>
+    </div>
+
+    <div class="product-grid" id="productGrid"></div>
+  </div>
+
+  <div class="modal-overlay" id="productModal">
+    <div class="modal-content">
+      <button class="close-modal" onclick="closeModal()">✕</button>
+      <img src="" id="modalMainImg" class="gallery-main">
+      <div class="gallery-thumbs" id="modalThumbs"></div>
+
+      <h2 id="modalTitle" style="font-size: 1.2rem; margin-bottom: 0.3rem;"></h2>
+      <div id="modalPrice" style="font-size: 1.3rem; font-weight: bold; color: var(--accent); margin-bottom: 0.8rem;"></div>
+
+      <div class="option-group" id="sizeGroup">
+        <label>Select Size:</label>
+        <div class="option-badges" id="sizeBadges"></div>
+      </div>
+
+      <div class="option-group" id="colorGroup">
+        <label>Select Color:</label>
+        <div class="option-badges" id="colorBadges"></div>
+      </div>
+
+      <div class="option-group">
+        <label>Description:</label>
+        <p id="modalDesc" style="font-size: 0.85rem; color: #555; line-height: 1.4;"></p>
+      </div>
+
+      <button class="add-btn" style="padding: 0.8rem; font-size: 1rem;" onclick="addModalItemToCart()">Add to Bag</button>
+    </div>
+  </div>
+
+  <div class="cart-drawer" id="cartDrawer">
+    <div class="cart-header">
+      <h3>Your Bag</h3>
+      <button onclick="toggleCart()" style="background:none; border:none; font-size:1.2rem; cursor:pointer;">✕</button>
+    </div>
+    <div class="cart-body">
+      <div id="cartItems"></div>
+
+      <!-- Delivery Address Form -->
+      <div class="address-section" id="addressSection" style="display: none;">
+        <h4>Shipping Details</h4>
+        <input type="text" id="custName" placeholder="Full Name *" required>
+        <input type="tel" id="custPhone" placeholder="Mobile Number *" required>
+        <textarea id="custAddress" rows="2" placeholder="Full Address (House No, Street, Area) *" required></textarea>
+        <input type="text" id="custPincode" placeholder="Pincode *" required>
+      </div>
+    </div>
+
+    <div class="cart-footer">
+      <div style="display:flex; justify-content:space-between; margin-bottom:1rem; font-weight:bold;">
+        <span>Total Amount:</span>
+        <span id="cartTotal">₹0</span>
+      </div>
+      <button class="checkout-btn" onclick="checkoutWhatsApp()">Order via WhatsApp</button>
+    </div>
+  </div>
+
+  <section id="adminSection" style="display: none; padding: 2rem 1rem; max-width: 600px; margin: 2rem auto; background: #fff; border-radius: 12px; border: 2px solid #2563eb;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+      <h3>Admin Control Center</h3>
+      <button onclick="logoutAdmin()" style="background: #ef4444; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer;">Logout</button>
+    </div>
+
+    <div style="display: flex; gap: 8px; margin-bottom: 1.5rem; flex-wrap: wrap;">
+      <button class="admin-tab-btn active" id="tabProductBtn" onclick="switchAdminTab('product')">Add Product</button>
+      <button class="admin-tab-btn" id="tabManageBtn" onclick="switchAdminTab('manage')">Manage Products</button>
+      <button class="admin-tab-btn" id="tabCustomizeBtn" onclick="switchAdminTab('customize')">Store Settings</button>
+    </div>
+
+    <form id="addProductForm" onsubmit="handleProductSubmit(event)" style="display: flex; flex-direction: column; gap: 1rem;">
+      <input type="text" id="pName" placeholder="Product Title" required style="padding: 10px; border: 1px solid #ccc; border-radius: 6px;">
+      
+      <select id="pCategory" required style="padding: 10px; border: 1px solid #ccc; border-radius: 6px;">
+        <option value="men">Men</option>
+        <option value="women">Women</option>
+        <option value="kids">Kids</option>
+      </select>
+      
+      <input type="number" id="pPrice" placeholder="Selling Price (₹)" required style="padding: 10px; border: 1px solid #ccc; border-radius: 6px;">
+      <input type="text" id="pSizes" placeholder="Available Sizes (e.g. 28, 30, 32, 34)" style="padding: 10px; border: 1px solid #ccc; border-radius: 6px;">
+      <input type="text" id="pColors" placeholder="Available Colors (e.g. Black, White, Grey)" style="padding: 10px; border: 1px solid #ccc; border-radius: 6px;">
+      <textarea id="pDesc" placeholder="Product Details / Material Description" rows="3" style="padding: 10px; border: 1px solid #ccc; border-radius: 6px;"></textarea>
+      
+      <div>
+        <label style="font-weight: bold; font-size: 0.9rem; display: block; margin-bottom: 5px;">Select Multiple Photos From Gallery:</label>
+        <input type="file" id="pImageFiles" accept="image/*" multiple required style="padding: 5px;" onchange="previewGalleryImages(event)">
+        <div id="imagePreviewBox" class="image-preview-container"></div>
+      </div>
+      
+      <button type="submit" style="padding: 12px; background: #2563eb; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">Upload Product</button>
+    </form>
+
+    <div id="manageProductsPanel" style="display: none;">
+      <h4 style="margin-bottom: 10px;">Uploaded Products List:</h4>
+      <div id="adminProductList"></div>
+    </div>
+
+    <div id="customizeStorePanel" style="display: none;">
+      <form onsubmit="handleStoreCustomization(event)" style="display: flex; flex-direction: column; gap: 1rem;">
+        <div>
+          <label style="font-weight: bold; font-size: 0.9rem; display: block; margin-bottom: 5px;">WhatsApp Phone Number (Country Code Ke Saath):</label>
+          <input type="text" id="customPhoneNo" placeholder="91XXXXXXXXXX" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px;">
+        </div>
+        <div>
+          <label style="font-weight: bold; font-size: 0.9rem; display: block; margin-bottom: 5px;">Brand / Store Name:</label>
+          <input type="text" id="customBrandName" placeholder="Enter Brand Name" style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px;">
+        </div>
+        
+        <div>
+          <label style="font-weight: bold; font-size: 0.9rem; display: block; margin-bottom: 5px;">Upload Store Logo:</label>
+          <input type="file" id="customLogoFile" accept="image/*" style="padding: 5px;">
+        </div>
+
+        <div>
+          <label style="font-weight: bold; font-size: 0.9rem; display: block; margin-bottom: 5px;">Upload Top Banner Image:</label>
+          <input type="file" id="customBannerFile" accept="image/*" style="padding: 5px;">
+        </div>
+
+        <button type="submit" style="padding: 12px; background: #10b981; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">Save Store Settings</button>
+      </form>
+    </div>
+  </section>
+
+  <footer style="text-align: center; padding: 2rem 0; font-size: 0.8rem; color: #888;">
+    <p>© <span id="footerBrandName">The Royal Stitch</span>. All rights reserved. | <a href="javascript:void(0)" onclick="openAdmin()" style="color: #888;">Admin Login</a></p>
+  </footer>
+
+  <script>
+    let uploadedImagesBase64 = [];
+
+    let PRODUCTS = JSON.parse(localStorage.getItem('my_custom_products')) || [];
+    let cart = JSON.parse(localStorage.getItem('my_cart_items')) || [];
+    let storeConfig = JSON.parse(localStorage.getItem('my_store_config')) || {
+      name: 'The Royal Stitch',
+      whatsapp: '918210332808',
+      logo: '',
+      banner: ''
+    };
+
+    let currentCategory = 'all';
+    let selectedProduct = null;
+    let selectedSize = '';
+    let selectedColor = '';
+
+    window.onload = function() {
+      applyStoreConfig();
+      renderProducts();
+      updateCartUI();
+    };
+
+    function applyStoreConfig() {
+      if(storeConfig.name) {
+        document.getElementById('storeNameEl').textContent = storeConfig.name;
+        document.getElementById('pageTitle').textContent = storeConfig.name + " - Online Shopping";
+        document.getElementById('footerBrandName').textContent = storeConfig.name;
+        document.getElementById('customBrandName').value = storeConfig.name;
+      }
+      if(storeConfig.whatsapp) {
+        document.getElementById('customPhoneNo').value = storeConfig.whatsapp;
+      }
+      
+      const logoImg = document.getElementById('storeLogoImg');
+      if(storeConfig.logo) {
+        logoImg.src = storeConfig.logo;
+        logoImg.style.display = 'block';
+      } else {
+        logoImg.style.display = 'none';
+      }
+
+      const bannerContainer = document.getElementById('bannerContainer');
+      const bannerImg = document.getElementById('storeBannerImg');
+      if(storeConfig.banner) {
+        bannerImg.src = storeConfig.banner;
+        bannerContainer.style.display = 'block';
+      } else {
+        bannerContainer.style.display = 'none';
+      }
+    }
+
+    function previewGalleryImages(event) {
+      const files = event.target.files;
+      const previewContainer = document.getElementById('imagePreviewBox');
+      previewContainer.innerHTML = '';
+      uploadedImagesBase64 = [];
+
+      if (files) {
+        Array.from(files).forEach(file => {
+          const reader = new FileReader();
+          reader.onload = function(e) {
+            uploadedImagesBase64.push(e.target.result);
+            previewContainer.innerHTML += `<img src="${e.target.result}">`;
+          }
+          reader.readAsDataURL(file);
+        });
+      }
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById('productGrid');
+      const searchVal = document.getElementById('searchInput').value.toLowerCase();
+      grid.innerHTML = '';
+
+      const filtered = PRODUCTS.filter(p => {
+        const matchesCat = currentCategory === 'all' || p.category === currentCategory;
+        const matchesSearch = p.name.toLowerCase().includes(searchVal);
+        return matchesCat && matchesSearch;
+      });
+
+      if(filtered.length === 0) {
+        grid.innerHTML = '<p style="grid-column: 1/-1; text-align: center; padding: 2rem;">Koi product nahi hai. Admin Login karke Add karein.</p>';
+        return;
+      }
+
+      filtered.forEach(p => {
+        const mainImg = (p.images && p.images[0]) ? p.images[0] : 'https://via.placeholder.com/300?text=No+Image';
+        grid.innerHTML += `
+          <div class="product-card" onclick="openModal(${p.id})">
+            <img src="${mainImg}" class="product-img" alt="${p.name}">
+            <div class="product-info">
+              <div class="product-title">${p.name}</div>
+              <div class="product-price">₹${p.price}</div>
+              <button class="add-btn">View Details</button>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    function setCategory(cat, btn) {
+      currentCategory = cat;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderProducts();
+    }
+
+    function openModal(id) {
+      selectedProduct = PRODUCTS.find(p => p.id === id);
+      if(!selectedProduct) return;
+
+      const imgs = selectedProduct.images || ['https://via.placeholder.com/300?text=No+Image'];
+      document.getElementById('modalMainImg').src = imgs[0];
+      
+      const thumbsContainer = document.getElementById('modalThumbs');
+      thumbsContainer.innerHTML = '';
+      imgs.forEach((imgSrc, idx) => {
+        thumbsContainer.innerHTML += `<img src="${imgSrc}" class="${idx === 0 ? 'active':''}" onclick="setMainImage('${imgSrc}', this)">`;
+      });
+
+      document.getElementById('modalTitle').textContent = selectedProduct.name;
+      document.getElementById('modalPrice').textContent = '₹' + selectedProduct.price;
+      document.getElementById('modalDesc').textContent = selectedProduct.desc || 'No description available.';
+
+      const sizeContainer = document.getElementById('sizeBadges');
+      sizeContainer.innerHTML = '';
+      selectedSize = selectedProduct.sizes?.[0] || 'Free Size';
+      (selectedProduct.sizes || ['Free Size']).forEach((sz, i) => {
+        sizeContainer.innerHTML += `<button class="badge-btn ${i===0?'selected':''}" onclick="selectSize('${sz}', this)">${sz}</button>`;
+      });
+
+      const colorContainer = document.getElementById('colorBadges');
+      colorContainer.innerHTML = '';
+      selectedColor = selectedProduct.colors?.[0] || 'Standard';
+      (selectedProduct.colors || ['Standard']).forEach((col, i) => {
+        colorContainer.innerHTML += `<button class="badge-btn ${i===0?'selected':''}" onclick="selectColor('${col}', this)">${col}</button>`;
+      });
+
+      document.getElementById('productModal').style.display = 'flex';
+    }
+
+    function setMainImage(src, element) {
+      document.getElementById('modalMainImg').src = src;
+      document.querySelectorAll('#modalThumbs img').forEach(el => el.classList.remove('active'));
+      element.classList.add('active');
+    }
+
+    function selectSize(sz, btn) {
+      selectedSize = sz;
+      document.querySelectorAll('#sizeBadges .badge-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+    }
+
+    function selectColor(col, btn) {
+      selectedColor = col;
+      document.querySelectorAll('#colorBadges .badge-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+    }
+
+    function closeModal() { document.getElementById('productModal').style.display = 'none'; }
+
+    function addModalItemToCart() {
+      if(!selectedProduct) return;
+      cart.push({
+        cartItemId: Date.now(),
+        id: selectedProduct.id,
+        name: selectedProduct.name,
+        price: selectedProduct.price,
+        size: selectedSize,
+        color: selectedColor,
+        image: selectedProduct.images?.[0] || ''
+      });
+      localStorage.setItem('my_cart_items', JSON.stringify(cart));
+      updateCartUI();
+      closeModal();
+      toggleCart();
+    }
+
+    function toggleCart() {
+      document.getElementById('cartDrawer').classList.toggle('open');
+    }
+
+    function removeFromCart(cartItemId) {
+      cart = cart.filter(item => item.cartItemId !== cartItemId);
+      localStorage.setItem('my_cart_items', JSON.stringify(cart));
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      const cartItemsContainer = document.getElementById('cartItems');
+      const addressSection = document.getElementById('addressSection');
+      cartItemsContainer.innerHTML = '';
+      let total = 0;
+
+      if(cart.length === 0) {
+        cartItemsContainer.innerHTML = '<p style="text-align:center; padding: 1rem; color: #777;">Aapka bag khali hai.</p>';
+        addressSection.style.display = 'none';
+      } else {
+        cart.forEach(item => {
+          total += Number(item.price);
+          cartItemsContainer.innerHTML += `
+            <div class="cart-item">
+              <div class="cart-item-info">
+                <img src="${item.image || 'https://via.placeholder.com/50'}">
+                <div>
+                  <div style="font-weight:600; font-size:0.9rem;">${item.name}</div>
+                  <div style="font-size:0.75rem; color:#666;">Size: ${item.size} | Color: ${item.color}</div>
+                  <div style="font-weight:bold; font-size:0.85rem; margin-top:2px;">₹${item.price}</div>
+                </div>
+              </div>
+              <button onclick="removeFromCart(${item.cartItemId})" style="background:none; border:none; color:#ef4444; font-size:1.1rem; cursor:pointer;">🗑️</button>
+            </div>
+          `;
+        });
+        addressSection.style.display = 'flex';
+      }
+
+      document.getElementById('cartCount').textContent = cart.length;
+      document.getElementById('cartTotal').textContent = '₹' + total;
+    }
+
+    function checkoutWhatsApp() {
+      if (cart.length === 0) {
+        alert("Pehle bag mein items add karein!");
+        return;
+      }
+
+      const name = document.getElementById('custName').value.trim();
+      const phone = document.getElementById('custPhone').value.trim();
+      const address = document.getElementById('custAddress').value.trim();
+      const pincode = document.getElementById('custPincode').value.trim();
+
+      if(!name || !phone || !address || !pincode) {
+        alert("Kripya apni saari delivery details (Name, Phone, Address, Pincode) bharain!");
+        return;
+      }
+
+      let text = `🛍️ *NEW ORDER - ${storeConfig.name}*\n\n`;
+      text += `👤 *Customer Details:*\n`;
+      text += `• *Name:* ${name}\n`;
+      text += `• *Phone:* ${phone}\n`;
+      text += `• *Address:* ${address}\n`;
+      text += `• *Pincode:* ${pincode}\n\n`;
+
+      text += `📦 *Order Items:*\n`;
+      let total = 0;
+      cart.forEach((item, index) => {
+        text += `${index + 1}. *${item.name}*\n   Size: ${item.size} | Color: ${item.color}\n   Price: ₹${item.price}\n`;
+        total += Number(item.price);
+      });
+
+      text += `\n💰 *Total Amount:* ₹${total}`;
+
+      const phoneNum = storeConfig.whatsapp || '918210332808';
+      const url = `https://wa.me/${phoneNum}?text=${encodeURIComponent(text)}`;
+      window.open(url, '_blank');
+    }
+
+    /* ADMIN PANEL FUNCTIONS */
+    function openAdmin() {
+      const pass = prompt("Enter Admin Password:");
+      if(pass === "raja123") { // Password set to raja123
+        document.getElementById('adminSection').style.display = 'block';
+        document.getElementById('adminSection').scrollIntoView({ behavior: 'smooth' });
+        renderAdminProductList();
+      } else if(pass !== null) {
+        alert("Incorrect Password!");
+      }
+    }
+
+    function logoutAdmin() {
+      document.getElementById('adminSection').style.display = 'none';
+    }
+
+    function switchAdminTab(tab) {
+      document.querySelectorAll('.admin-tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('addProductForm').style.display = 'none';
+      document.getElementById('manageProductsPanel').style.display = 'none';
+      document.getElementById('customizeStorePanel').style.display = 'none';
+
+      if(tab === 'product') {
+        document.getElementById('tabProductBtn').classList.add('active');
+        document.getElementById('addProductForm').style.display = 'flex';
+      } else if(tab === 'manage') {
+        document.getElementById('tabManageBtn').classList.add('active');
+        document.getElementById('manageProductsPanel').style.display = 'block';
+        renderAdminProductList();
+      } else if(tab === 'customize') {
+        document.getElementById('tabCustomizeBtn').classList.add('active');
+        document.getElementById('customizeStorePanel').style.display = 'block';
+      }
+    }
+
+    function handleProductSubmit(e) {
+      e.preventDefault();
+      const sizesInput = document.getElementById('pSizes').value;
+      const colorsInput = document.getElementById('pColors').value;
+
+      const newProd = {
+        id: Date.now(),
+        name: document.getElementById('pName').value,
+        category: document.getElementById('pCategory').value,
+        price: document.getElementById('pPrice').value,
+        sizes: sizesInput ? sizesInput.split(',').map(s => s.trim()) : ['Free Size'],
+        colors: colorsInput ? colorsInput.split(',').map(c => c.trim()) : ['Standard'],
+        desc: document.getElementById('pDesc').value,
+        images: [...uploadedImagesBase64]
+      };
+
+      PRODUCTS.unshift(newProd);
+      localStorage.setItem('my_custom_products', JSON.stringify(PRODUCTS));
+      alert('Product successfully added!');
+      document.getElementById('addProductForm').reset();
+      document.getElementById('imagePreviewBox').innerHTML = '';
+      uploadedImagesBase64 = [];
+      renderProducts();
+    }
+
+    function renderAdminProductList() {
+      const listEl = document.getElementById('adminProductList');
+      listEl.innerHTML = '';
+      if(PRODUCTS.length === 0) {
+        listEl.innerHTML = '<p>Koi uploaded product nahi hai.</p>';
+        return;
+      }
+      PRODUCTS.forEach(p => {
+        listEl.innerHTML += `
+          <div class="admin-prod-item">
+            <div>
+              <strong>${p.name}</strong> - ₹${p.price} (${p.category})
+            </div>
+            <button onclick="deleteProduct(${p.id})" style="background:#ef4444; color:white; border:none; padding:4px 8px; border-radius:4px; cursor:pointer;">Delete</button>
+          </div>
+        `;
+      });
+    }
+
+    function deleteProduct(id) {
+      if(confirm('Is product ko delete karna chahte hain?')) {
+        PRODUCTS = PRODUCTS.filter(p => p.id !== id);
+        localStorage.setItem('my_custom_products', JSON.stringify(PRODUCTS));
+        renderAdminProductList();
+        renderProducts();
+      }
+    }
+
+    function handleStoreCustomization(e) {
+      e.preventDefault();
+      const newName = document.getElementById('customBrandName').value.trim();
+      const newPhone = document.getElementById('customPhoneNo').value.trim();
+
+      if(newName) storeConfig.name = newName;
+      if(newPhone) storeConfig.whatsapp = newPhone;
+
+      const logoFile = document.getElementById('customLogoFile').files[0];
+      const bannerFile = document.getElementById('customBannerFile').files[0];
+
+      let promises = [];
+
+      if(logoFile) {
+        promises.push(new Promise(resolve => {
+          const r = new FileReader();
+          r.onload = e => { storeConfig.logo = e.target.result; resolve(); };
+          r.readAsDataURL(logoFile);
+        }));
+      }
+
+      if(bannerFile) {
+        promises.push(new Promise(resolve => {
+          const r = new FileReader();
+          r.onload = e => { storeConfig.banner = e.target.result; resolve(); };
+          r.readAsDataURL(bannerFile);
+        }));
+      }
+
+      Promise.all(promises).then(() => {
+        localStorage.setItem('my_store_config', JSON.stringify(storeConfig));
+        applyStoreConfig();
+        alert('Store details updated!');
+      });
+    }
+  </script>
+</body>
+</html>
